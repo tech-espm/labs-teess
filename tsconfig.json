@@ -3,11 +3,12 @@
 		"module": "CommonJS",
 		"target": "ES2017",
 		"strict": true,
-		"lib": [ "ES2017" ],
+		"lib": ["ES2024"],
 		"sourceMap": false,
 		"emitBOM": true,
 		"declaration": true,
 		"removeComments": false,
+		"skipLibCheck": true,
 		"experimentalDecorators": true
 	},
 	"exclude": [

@@ -41,20 +41,20 @@ async function send(method: string, url: string | URL, jsonBody: string | null, 
 
 			if (options.headers) {
 				if (jsonResponse)
-					options.headers["accept"] = "application/json";
+					(options.headers as any)["accept"] = "application/json";
 
 				if (jsonBody) {
-					options.headers["content-type"] = "application/json";
+					(options.headers as any)["content-type"] = "application/json";
 				} else if (body) {
 					if (!body.length)
 						reject(new Error("Invalid buffer length"));
-					options.headers["content-type"] = (bodyContentType || "application/octet-stream");
+					(options.headers as any)["content-type"] = (bodyContentType || "application/octet-stream");
 				}
 
 				if (userOptions && userOptions.headers) {
 					const headers = userOptions.headers;
 					for (let h in headers)
-						options.headers[h] = headers[h];
+						(options.headers as any)[h] = headers[h];
 				}
 			}
 

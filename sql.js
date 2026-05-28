@@ -1,6 +1,7 @@
 ﻿"use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.sqlPool = exports.SqlPool = exports.SqlTransaction = exports.init = void 0;
+exports.sqlPool = exports.SqlPool = exports.SqlTransaction = void 0;
+exports.init = init;
 const mssql = require("mssql");
 // https://www.npmjs.com/package/mssql
 let pool;
@@ -19,7 +20,6 @@ async function init(poolConfig) {
 		pool = await mssql.connect(poolConfig);
 	}
 }
-exports.init = init;
 class SqlTransaction {
 	constructor(mssqlTransaction) {
 		this.transaction = mssqlTransaction;
