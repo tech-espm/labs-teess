@@ -48,7 +48,7 @@ function extractRoutesFromObject(config, validHttpMethods, prefix, routes, absol
 		const f = obj[n];
 		if (f && (typeof f) === "function") {
 			let fullMethodRoute = f["routeFullMethodRoute"], routeMethodName = f["routeMethodName"], routeMiddleware = f["routeMiddleware"], routeMiddlewareWithBody = null, httpMethods = f["httpMethods"];
-			const httpHidden = f["httpHidden"], routeFormData = parseInt(f["routeFormData"]);
+			const httpHidden = f["httpHidden"], routeFormData = !!f["routeFormData"];
 			delete f["routeFullMethodRoute"];
 			delete f["routeMethodName"];
 			delete f["routeMiddleware"];
@@ -105,9 +105,7 @@ function extractRoutesFromObject(config, validHttpMethods, prefix, routes, absol
 				}
 			}
 			if (canHandleBody) {
-				if (routeFormData)
-					routeMiddlewareWithBody = [createFormDataMiddleware(routeFormData)];
-				else if (!config.disableBodyParser)
+				if (!config.disableBodyParser)
 					routeMiddlewareWithBody = [jsonBodyParserMiddleware, urlencodedBodyParserMiddleware];
 				if (routeMiddleware && routeMiddleware.length) {
 					if (!routeMiddlewareWithBody)
@@ -324,6 +322,8 @@ function createErrorHandler(boundUserHandler) {
 }
 /** @internal */
 function createFormDataMiddleware(limitFileSize) {
+	if (!app.multer)
+		throw new Error("config.disableFormData is true and app.route.formData() is being used");
 	if (!cachedFormDataMiddleware)
 		cachedFormDataMiddleware = {};
 	if (!limitFileSize || limitFileSize <= 0)
@@ -410,21 +410,41 @@ function notFoundHandler(req, res, next) {
 }
 /** @internal */
 function errorHandlerWithCustomHtmlError(err, req, res, next) {
-	err.status = (parseInt(err.status) || 500);
-	res.status(err.status);
+	if (!err)
+		err = new Error("Unknown error");
+	else if (typeof err === "string" || typeof err === "number")
+		err = new Error(err.toString());
+	const status = (parseInt(err.status) || 500);
+	try {
+		err.status = status;
+	}
+	catch (ex) {
+		// Just ignore...
+	}
+	res.status(status);
 	if (req.path.indexOf("/api/") >= 0 || (req.headers.accept && req.headers.accept.indexOf("application/json") >= 0))
-		res.json(err.message || (err.status === 404 ? "Not found" : "Internal error"));
+		res.json(err.message || (status === 404 ? "Not found" : "Internal error"));
 	else
 		htmlErrorHandler(err, req, res, next);
 }
 /** @internal */
 function errorHandlerWithoutCustomHtmlError(err, req, res, next) {
-	err.status = (parseInt(err.status) || 500);
-	res.status(err.status);
+	if (!err)
+		err = new Error("Unknown error");
+	else if (typeof err === "string" || typeof err === "number")
+		err = new Error(err.toString());
+	const status = (parseInt(err.status) || 500);
+	try {
+		err.status = status;
+	}
+	catch (ex) {
+		// Just ignore...
+	}
+	res.status(status);
 	if (req.path.indexOf("/api/") >= 0 || (req.headers.accept && req.headers.accept.indexOf("application/json") >= 0))
-		res.json(err.message || (err.status === 404 ? "Not found" : "Internal error"));
+		res.json(err.message || (status === 404 ? "Not found" : "Internal error"));
 	else
-		res.contentType("text/plain").send(err.message || (err.status === 404 ? "Not found" : "Internal error"));
+		res.contentType("text/plain").send(err.message || (status === 404 ? "Not found" : "Internal error"));
 }
 /** @internal */
 let htmlErrorHandler;
