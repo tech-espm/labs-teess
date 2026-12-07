@@ -186,7 +186,7 @@ class FileSystem {
 	static deleteDirectory(projectRelativePath) {
 		return new Promise(function (resolve, reject) {
 			try {
-				fs.rmdir(FileSystem.absolutePath(projectRelativePath), { recursive: false }, function (err) {
+				fs.rmdir(FileSystem.absolutePath(projectRelativePath), function (err) {
 					if (err)
 						reject(err);
 					else
@@ -201,7 +201,7 @@ class FileSystem {
 	static deleteFilesAndDirectory(projectRelativePath) {
 		return new Promise(function (resolve, reject) {
 			try {
-				fs.rmdir(FileSystem.absolutePath(projectRelativePath), { recursive: true }, function (err) {
+				fs.rm(FileSystem.absolutePath(projectRelativePath), { recursive: true, force: true }, function (err) {
 					if (err)
 						reject(err);
 					else
